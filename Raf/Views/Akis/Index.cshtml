@@ -1,0 +1,32 @@
+@model Raf.Models.AkisModel
+@{
+    ViewData["Title"] = "Akış";
+}
+
+<h1 class="h3 mb-3">Akış</h1>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        @if (Model.Incelemeler.Count == 0)
+        {
+            <p class="text-muted">Takip ettiğin kişilerin incelemeleri burada görünür. Şu an gösterilecek inceleme yok.</p>
+        }
+        @foreach (var inceleme in Model.Incelemeler)
+        {
+            <partial name="_IncelemeKarti" model="inceleme" />
+        }
+    </div>
+
+    @if (Model.Oneriler.Count > 0)
+    {
+        <div class="col-12 col-lg-4">
+            <h2 class="h5 mb-3">Takip edebileceklerin</h2>
+            <div class="list-group">
+                @foreach (var ad in Model.Oneriler)
+                {
+                    <a asp-controller="Profil" asp-action="Index" asp-route-kullaniciAdi="@ad" class="list-group-item list-group-item-action">@ad</a>
+                }
+            </div>
+        </div>
+    }
+</div>

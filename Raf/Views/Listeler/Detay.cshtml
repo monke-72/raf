@@ -19,7 +19,7 @@
 </div>
 
 <p class="text-muted">
-    @liste.Kullanici.UserName · @Model.Ogeler.Count içerik · @(liste.HerkeseAcik ? "Herkese açık" : "Gizli")
+    <a asp-area="" asp-controller="Profil" asp-action="Index" asp-route-kullaniciAdi="@liste.Kullanici.UserName">@liste.Kullanici.UserName</a> · @Model.Ogeler.Count içerik · @(liste.HerkeseAcik ? "Herkese açık" : "Gizli")
 </p>
 
 @if (!string.IsNullOrEmpty(liste.Aciklama))

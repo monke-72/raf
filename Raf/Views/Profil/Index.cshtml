@@ -1,0 +1,47 @@
+@model Raf.Models.ProfilModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.KullaniciAdi;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <h1 class="h3 mb-1">@Model.KullaniciAdi</h1>
+    @if (User.Identity?.IsAuthenticated == true && !Model.KendiProfiliMi)
+    {
+        <form asp-controller="Takipler" asp-action="@(Model.TakipEdiyorMu ? "TakibiBirak" : "TakipEt")" method="post">
+            <input type="hidden" name="kullaniciAdi" value="@Model.KullaniciAdi" />
+            <button type="submit" class="btn @(Model.TakipEdiyorMu ? "btn-outline-secondary" : "btn-primary")">
+                @(Model.TakipEdiyorMu ? "Takibi bırak" : "Takip et")
+            </button>
+        </form>
+    }
+</div>
+
+<p class="text-muted mb-2">
+    @Model.KayitTarihi.ToLocalTime().ToString("MMMM yyyy", new CultureInfo("tr-TR")) tarihinde katıldı
+</p>
+
+<p class="mb-4">
+    <a asp-action="Takipciler" asp-route-kullaniciAdi="@Model.KullaniciAdi" class="me-3"><strong>@Model.TakipciSayisi</strong> takipçi</a>
+    <a asp-action="TakipEdilenler" asp-route-kullaniciAdi="@Model.KullaniciAdi"><strong>@Model.TakipEdilenSayisi</strong> takip edilen</a>
+</p>
+
+<h2 class="h5 mb-3">Listeler</h2>
+@if (Model.Listeler.Count == 0)
+{
+    <p class="text-muted">Henüz liste yok.</p>
+}
+else
+{
+    <partial name="_ListeKartlari" model="Model.Listeler" />
+}
+
+<h2 class="h5 mt-4 mb-3">İncelemeler (@Model.Incelemeler.Count)</h2>
+@if (Model.Incelemeler.Count == 0)
+{
+    <p class="text-muted">Henüz inceleme yok.</p>
+}
+@foreach (var inceleme in Model.Incelemeler)
+{
+    <partial name="_IncelemeKarti" model="inceleme" />
+}

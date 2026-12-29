@@ -1,0 +1,24 @@
+@model Raf.Models.Inceleme
+@using System.Globalization
+
+<div class="card mb-3">
+    <div class="card-body d-flex gap-3">
+        <div class="liste-kapak">
+            <partial name="_Kapak" model="Model.Icerik" />
+        </div>
+        <div class="flex-grow-1">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <a asp-controller="Icerikler" asp-action="Detay" asp-route-id="@Model.IcerikId" class="fw-semibold">@Model.Icerik.Baslik</a>
+                <span class="badge text-bg-primary align-self-start">@Model.Puan / 10</span>
+            </div>
+            <div class="small text-muted">
+                <a asp-controller="Profil" asp-action="Index" asp-route-kullaniciAdi="@Model.Kullanici.UserName" class="link-secondary">@Model.Kullanici.UserName</a>
+                · @Model.Tarih.ToLocalTime().ToString("d MMMM yyyy", new CultureInfo("tr-TR"))
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Metin))
+            {
+                <p class="mb-0 mt-2" style="white-space: pre-line">@Model.Metin</p>
+            }
+        </div>
+    </div>
+</div>

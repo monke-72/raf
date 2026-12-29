@@ -35,6 +35,12 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Listeler" asp-action="Index">Listeler</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Akis" asp-action="Index">Akış</a>
+                            </li>
+                        }
                     </ul>
                     <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
                         @if (User.IsInRole(Roller.Yonetici) || User.IsInRole(Roller.Moderator))
@@ -48,7 +54,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="Listeler" asp-action="Listelerim">Listelerim</a>
-                            <span class="navbar-text small">@User.Identity.Name</span>
+                            <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="Profil" asp-action="Index" asp-route-kullaniciAdi="@User.Identity.Name">@User.Identity.Name</a>
                             <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-outline-light">Çıkış</button>
                             </form>

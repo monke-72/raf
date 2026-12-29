@@ -1,0 +1,21 @@
+@model Raf.Models.TakipListesiModel
+@{
+    ViewData["Title"] = $"{Model.KullaniciAdi} - {Model.Baslik}";
+}
+
+<p class="mb-2"><a asp-action="Index" asp-route-kullaniciAdi="@Model.KullaniciAdi">@Model.KullaniciAdi</a></p>
+<h1 class="h3 mb-3">@Model.Baslik</h1>
+
+@if (Model.KullaniciAdlari.Count == 0)
+{
+    <p class="text-muted">Burada henüz kimse yok.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var ad in Model.KullaniciAdlari)
+        {
+            <a asp-action="Index" asp-route-kullaniciAdi="@ad" class="list-group-item list-group-item-action">@ad</a>
+        }
+    </div>
+}

@@ -4,7 +4,7 @@
     @foreach (var liste in Model)
     {
         <div class="col">
-            <a asp-action="Detay" asp-route-id="@liste.Id" class="card h-100 text-decoration-none icerik-kart">
+            <a asp-controller="Listeler" asp-action="Detay" asp-route-id="@liste.Id" class="card h-100 text-decoration-none icerik-kart">
                 <div class="card-body">
                     <h2 class="h5 card-title text-body">@liste.Ad</h2>
                     @if (!string.IsNullOrEmpty(liste.Aciklama))
