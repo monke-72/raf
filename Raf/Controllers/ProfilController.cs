@@ -6,6 +6,7 @@ using Raf.Models;
 
 namespace Raf.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 public class ProfilController : Controller
 {
     private readonly RafDbContext _context;

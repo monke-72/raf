@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Raf.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 public class HataController : Controller
 {
     [Route("/Hata/{kod:int:range(400,599)}")]
