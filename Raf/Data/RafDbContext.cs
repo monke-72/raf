@@ -17,6 +17,7 @@ public class RafDbContext : IdentityDbContext<Kullanici>
     public DbSet<Liste> Listeler => Set<Liste>();
     public DbSet<ListeOgesi> ListeOgeleri => Set<ListeOgesi>();
     public DbSet<Rapor> Raporlar => Set<Rapor>();
+    public DbSet<Takip> Takipler => Set<Takip>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -106,6 +107,21 @@ public class RafDbContext : IdentityDbContext<Kullanici>
             e.HasOne(r => r.Raporlayan)
                 .WithMany()
                 .HasForeignKey(r => r.RaporlayanId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Takip>(e =>
+        {
+            e.HasKey(t => new { t.TakipEdenId, t.TakipEdilenId });
+
+            e.HasOne(t => t.TakipEden)
+                .WithMany(k => k.TakipEttikleri)
+                .HasForeignKey(t => t.TakipEdenId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(t => t.TakipEdilen)
+                .WithMany(k => k.Takipcileri)
+                .HasForeignKey(t => t.TakipEdilenId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

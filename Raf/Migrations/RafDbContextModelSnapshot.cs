@@ -579,6 +579,24 @@ namespace Raf.Migrations
                     b.ToTable("Raporlar");
                 });
 
+            modelBuilder.Entity("Raf.Models.Takip", b =>
+                {
+                    b.Property<string>("TakipEdenId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TakipEdilenId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TakipEdenId", "TakipEdilenId");
+
+                    b.HasIndex("TakipEdilenId");
+
+                    b.ToTable("Takipler");
+                });
+
             modelBuilder.Entity("Raf.Models.Tur", b =>
                 {
                     b.Property<int>("Id")
@@ -800,6 +818,25 @@ namespace Raf.Migrations
                     b.Navigation("Raporlayan");
                 });
 
+            modelBuilder.Entity("Raf.Models.Takip", b =>
+                {
+                    b.HasOne("Raf.Models.Kullanici", "TakipEden")
+                        .WithMany("TakipEttikleri")
+                        .HasForeignKey("TakipEdenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Raf.Models.Kullanici", "TakipEdilen")
+                        .WithMany("Takipcileri")
+                        .HasForeignKey("TakipEdilenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TakipEden");
+
+                    b.Navigation("TakipEdilen");
+                });
+
             modelBuilder.Entity("Raf.Models.Icerik", b =>
                 {
                     b.Navigation("IcerikTurleri");
@@ -812,6 +849,10 @@ namespace Raf.Migrations
                     b.Navigation("Incelemeler");
 
                     b.Navigation("Listeler");
+
+                    b.Navigation("TakipEttikleri");
+
+                    b.Navigation("Takipcileri");
                 });
 
             modelBuilder.Entity("Raf.Models.Liste", b =>
