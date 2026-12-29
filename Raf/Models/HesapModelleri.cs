@@ -11,6 +11,7 @@ public class KayitModel
 
     [Required(ErrorMessage = "E-posta zorunludur.")]
     [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
+    [StringLength(256, ErrorMessage = "E-posta en fazla 256 karakter olabilir.")]
     [Display(Name = "E-posta")]
     public string Email { get; set; } = string.Empty;
 

@@ -100,5 +100,9 @@ public class HesapController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    public IActionResult ErisimEngellendi() => View();
+    public IActionResult ErisimEngellendi()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
 }

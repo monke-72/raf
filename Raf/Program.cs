@@ -61,6 +61,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.ConfigureHttpClientDefaults(http =>
+    http.ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(15)));
+
 builder.Services.AddHttpClient<ITmdbService, TmdbService>(client =>
 {
     client.BaseAddress = new Uri("https://api.themoviedb.org/3/");
@@ -78,7 +81,15 @@ builder.Services.AddHttpClient<IDiscogsService, DiscogsService>(client =>
     client.DefaultRequestHeaders.UserAgent.ParseAdd("Raf/1.0");
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} sayı olmalıdır.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" değeri {alan} için geçerli değil.");
+    mesajlar.SetValueIsInvalidAccessor(deger => $"\"{deger}\" değeri geçerli değil.");
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} zorunludur.");
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -94,9 +105,13 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Hata/500");
     app.UseHsts();
 }
+
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api"),
+    site => site.UseStatusCodePagesWithReExecute("/Hata/{0}"));
 
 app.UseHttpsRedirection();
 app.UseRouting();

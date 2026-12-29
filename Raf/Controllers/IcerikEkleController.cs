@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -44,7 +45,7 @@ public class IcerikEkleController : Controller
                 _ => await _tmdb.AraAsync(sorgu)
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (DisApiHatasiMi(ex))
         {
             ViewData["Hata"] = "Arama yapılamadı: " + ex.Message;
             return View(new List<HariciIcerik>());
@@ -90,7 +91,7 @@ public class IcerikEkleController : Controller
                 _ => await _tmdb.GetirAsync(hariciId)
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (DisApiHatasiMi(ex))
         {
             TempData["Hata"] = "İçerik getirilemedi: " + ex.Message;
             return RedirectToAction(nameof(Index), new { tur });
@@ -115,7 +116,8 @@ public class IcerikEkleController : Controller
         foreach (var turAdi in veri.Turler.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var ad = Kisalt(turAdi, 50)!;
-            var turKaydi = await _context.Turler.FirstOrDefaultAsync(t => t.Ad.ToLower() == ad.ToLower())
+            var kucukAd = ad.ToLowerInvariant();
+            var turKaydi = await _context.Turler.FirstOrDefaultAsync(t => t.Ad == ad || t.Ad.ToLower() == kucukAd)
                            ?? new Tur { Ad = ad };
 
             icerik.IcerikTurleri.Add(new IcerikTuru { Tur = turKaydi });
@@ -127,6 +129,9 @@ public class IcerikEkleController : Controller
         TempData["Mesaj"] = $"\"{icerik.Baslik}\" kütüphaneye eklendi.";
         return RedirectToAction("Detay", "Icerikler", new { id = icerik.Id });
     }
+
+    private static bool DisApiHatasiMi(Exception ex) =>
+        ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException;
 
     private static HariciKaynak KaynakBul(MedyaTuru tur) => tur switch
     {
