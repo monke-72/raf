@@ -154,6 +154,17 @@
                             <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
                         </form>
                     }
+                    @if (User.Identity?.IsAuthenticated == true && User.Identity.Name != inceleme.Kullanici.UserName)
+                    {
+                        <details class="mt-2">
+                            <summary class="small text-muted">Raporla</summary>
+                            <form asp-controller="Incelemeler" asp-action="Raporla" asp-route-id="@inceleme.Id" method="post" class="d-flex gap-2 mt-2">
+                                <input name="sebep" class="form-control form-control-sm" maxlength="300" required
+                                       placeholder="Sebebini yaz" aria-label="Rapor sebebi" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Gönder</button>
+                            </form>
+                        </details>
+                    }
                 </div>
             </div>
         }

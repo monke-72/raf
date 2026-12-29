@@ -85,4 +85,38 @@ public class IncelemelerController : Controller
         TempData["Mesaj"] = "İnceleme silindi.";
         return RedirectToAction("Detay", "Icerikler", new { id = inceleme.IcerikId });
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Raporla(int id, string? sebep)
+    {
+        var inceleme = await _context.Incelemeler.FindAsync(id);
+        if (inceleme == null)
+        {
+            return NotFound();
+        }
+
+        var kullaniciId = _userManager.GetUserId(User)!;
+        if (inceleme.KullaniciId == kullaniciId)
+        {
+            return BadRequest();
+        }
+
+        if (string.IsNullOrWhiteSpace(sebep) || sebep.Length > 300)
+        {
+            TempData["Hata"] = "Rapor sebebi 1 ile 300 karakter arasında olmalıdır.";
+        }
+        else if (await _context.Raporlar.AnyAsync(r => r.IncelemeId == id && r.RaporlayanId == kullaniciId))
+        {
+            TempData["Hata"] = "Bu incelemeyi zaten raporladın.";
+        }
+        else
+        {
+            _context.Raporlar.Add(new Rapor { IncelemeId = id, RaporlayanId = kullaniciId, Sebep = sebep.Trim() });
+            await _context.SaveChangesAsync();
+            TempData["Mesaj"] = "İnceleme raporlandı.";
+        }
+
+        return RedirectToAction("Detay", "Icerikler", new { id = inceleme.IcerikId });
+    }
 }
