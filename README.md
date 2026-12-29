@@ -87,6 +87,7 @@ Sitede kayıt olan herkes **Kullanıcı** rolüyle başlar. Rolleri yönetici, p
 ### 4. Araçları geri yükleyin ve veritabanını oluşturun
 
 ```bash
+dotnet restore
 dotnet tool restore
 dotnet ef database update --project Raf
 ```
