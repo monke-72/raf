@@ -8,6 +8,8 @@ namespace Raf.Controllers;
 
 public class IceriklerController : Controller
 {
+    private const int SayfaBoyutu = 12;
+
     private readonly RafDbContext _context;
     private readonly UserManager<Kullanici> _userManager;
 
@@ -17,21 +19,39 @@ public class IceriklerController : Controller
         _userManager = userManager;
     }
 
-    public async Task<IActionResult> Index(MedyaTuru? tur)
+    public async Task<IActionResult> Index(KatalogFiltresi filtre)
     {
-        var sorgu = _context.Icerikler.AsNoTracking();
+        var sorgu = Filtrele(_context.Icerikler.AsNoTracking(), filtre);
 
-        if (tur.HasValue)
+        var toplamSayi = await sorgu.CountAsync();
+        var toplamSayfa = Math.Max(1, (int)Math.Ceiling(toplamSayi / (double)SayfaBoyutu));
+        filtre.Sayfa = Math.Clamp(filtre.Sayfa, 1, toplamSayfa);
+
+        sorgu = filtre.Sirala switch
         {
-            sorgu = sorgu.Where(i => i.MedyaTuru == tur.Value);
-        }
+            Siralama.Yeni => sorgu.OrderByDescending(i => i.CikisYili ?? 0).ThenBy(i => i.Baslik).ThenBy(i => i.Id),
+            Siralama.Puan => sorgu.OrderByDescending(i => i.Incelemeler.Average(r => (double?)r.Puan) ?? 0).ThenBy(i => i.Baslik).ThenBy(i => i.Id),
+            _ => sorgu.OrderBy(i => i.Baslik).ThenBy(i => i.Id)
+        };
 
-        var icerikler = await sorgu
-            .OrderBy(i => i.Baslik)
+        var satirlar = await sorgu
+            .Skip((filtre.Sayfa - 1) * SayfaBoyutu)
+            .Take(SayfaBoyutu)
+            .Select(i => new KatalogSatiri
+            {
+                Icerik = i,
+                OrtalamaPuan = i.Incelemeler.Average(r => (double?)r.Puan)
+            })
             .ToListAsync();
 
-        ViewData["SeciliTur"] = tur;
-        return View(icerikler);
+        return View(new KatalogModel
+        {
+            Filtre = filtre,
+            Satirlar = satirlar,
+            Turler = await _context.Turler.AsNoTracking().OrderBy(t => t.Ad).ToListAsync(),
+            ToplamSayi = toplamSayi,
+            ToplamSayfa = toplamSayfa
+        });
     }
 
     public async Task<IActionResult> Detay(int id)
@@ -82,5 +102,47 @@ public class IceriklerController : Controller
         }
 
         return View(model);
+    }
+
+    private static IQueryable<Icerik> Filtrele(IQueryable<Icerik> sorgu, KatalogFiltresi filtre)
+    {
+        if (!string.IsNullOrWhiteSpace(filtre.Ara))
+        {
+            var aranan = filtre.Ara.Trim()
+                .Replace("İ", "i").Replace("I", "i").Replace("ı", "i")
+                .ToLowerInvariant();
+
+            sorgu = sorgu.Where(i => i.Baslik
+                .Replace("İ", "i").Replace("I", "i").Replace("ı", "i")
+                .ToLower()
+                .Contains(aranan));
+        }
+
+        if (filtre.Tur.HasValue)
+        {
+            sorgu = sorgu.Where(i => i.MedyaTuru == filtre.Tur);
+        }
+
+        if (filtre.TurId.HasValue)
+        {
+            sorgu = sorgu.Where(i => i.IcerikTurleri.Any(it => it.TurId == filtre.TurId));
+        }
+
+        if (filtre.YilMin.HasValue)
+        {
+            sorgu = sorgu.Where(i => i.CikisYili >= filtre.YilMin);
+        }
+
+        if (filtre.YilMax.HasValue)
+        {
+            sorgu = sorgu.Where(i => i.CikisYili <= filtre.YilMax);
+        }
+
+        if (filtre.MinPuan.HasValue)
+        {
+            sorgu = sorgu.Where(i => i.Incelemeler.Average(r => (double?)r.Puan) >= filtre.MinPuan);
+        }
+
+        return sorgu;
     }
 }

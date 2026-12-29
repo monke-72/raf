@@ -1,41 +1,139 @@
-@model List<Raf.Models.Icerik>
+@model Raf.Models.KatalogModel
+@using System.Globalization
 @{
-    var seciliTur = ViewData["SeciliTur"] as MedyaTuru?;
-    ViewData["Title"] = seciliTur?.CogulAd() ?? "Tüm İçerikler";
+    var filtre = Model.Filtre;
+    var tr = new CultureInfo("tr-TR");
+    ViewData["Title"] = filtre.Tur?.CogulAd() ?? "Tüm İçerikler";
+
+    string SayfaAdresi(int sayfa) => Url.Action("Index", new
+    {
+        filtre.Ara,
+        filtre.Tur,
+        filtre.TurId,
+        filtre.YilMin,
+        filtre.YilMax,
+        filtre.MinPuan,
+        Sirala = filtre.Sirala == Siralama.Ad ? (Siralama?)null : filtre.Sirala,
+        Sayfa = sayfa
+    })!;
 }
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
-<ul class="nav nav-pills mb-4 gap-1">
+<ul class="nav nav-pills mb-3 gap-1">
     <li class="nav-item">
-        <a class="nav-link @(seciliTur == null ? "active" : "")" asp-action="Index">Tümü</a>
+        <a class="nav-link @(filtre.Tur == null ? "active" : "")" asp-action="Index" asp-route-ara="@filtre.Ara">Tümü</a>
     </li>
     @foreach (var tur in Enum.GetValues<MedyaTuru>())
     {
         <li class="nav-item">
-            <a class="nav-link @(seciliTur == tur ? "active" : "")" asp-action="Index" asp-route-tur="@tur">@tur.CogulAd()</a>
+            <a class="nav-link @(filtre.Tur == tur ? "active" : "")" asp-action="Index" asp-route-tur="@tur" asp-route-ara="@filtre.Ara">@tur.CogulAd()</a>
         </li>
     }
 </ul>
 
-@if (Model.Count == 0)
+<form method="get" asp-action="Index" class="mb-4">
+    @if (filtre.Tur.HasValue)
+    {
+        <input type="hidden" name="Tur" value="@filtre.Tur" />
+    }
+
+    <div class="d-flex gap-2">
+        <input type="search" name="Ara" value="@filtre.Ara" class="form-control" placeholder="Başlıkta ara" aria-label="Başlıkta ara" />
+        <button type="submit" class="btn btn-primary">Ara</button>
+        <button type="button" class="btn btn-outline-secondary d-lg-none" data-bs-toggle="collapse" data-bs-target="#filtreler"
+                aria-controls="filtreler" aria-expanded="@(filtre.DetayliMi ? "true" : "false")">Filtrele</button>
+    </div>
+
+    <div id="filtreler" class="collapse d-lg-block @(filtre.DetayliMi ? "show" : "")">
+        <div class="row g-2 pt-3 align-items-end">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="turId" class="form-label small mb-1">Tür</label>
+                <select id="turId" name="TurId" class="form-select">
+                    <option value="">Hepsi</option>
+                    @foreach (var tur in Model.Turler)
+                    {
+                        <option value="@tur.Id" selected="@(filtre.TurId == tur.Id)">@tur.Ad</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-sm-3 col-lg-2">
+                <label for="yilMin" class="form-label small mb-1">En erken yıl</label>
+                <input id="yilMin" type="number" name="YilMin" value="@filtre.YilMin" min="1870" max="2100" class="form-control" />
+            </div>
+            <div class="col-6 col-sm-3 col-lg-2">
+                <label for="yilMax" class="form-label small mb-1">En geç yıl</label>
+                <input id="yilMax" type="number" name="YilMax" value="@filtre.YilMax" min="1870" max="2100" class="form-control" />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="minPuan" class="form-label small mb-1">En az puan</label>
+                <select id="minPuan" name="MinPuan" class="form-select">
+                    <option value="">Hepsi</option>
+                    @for (var puan = 9; puan >= 1; puan--)
+                    {
+                        <option value="@puan" selected="@(filtre.MinPuan == puan)">@puan ve üstü</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="sirala" class="form-label small mb-1">Sırala</label>
+                <select id="sirala" name="Sirala" class="form-select">
+                    <option value="Ad" selected="@(filtre.Sirala == Siralama.Ad)">Ada göre</option>
+                    <option value="Yeni" selected="@(filtre.Sirala == Siralama.Yeni)">En yeni</option>
+                    <option value="Puan" selected="@(filtre.Sirala == Siralama.Puan)">En yüksek puan</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">
+    @Model.ToplamSayi içerik
+    @if (filtre.DetayliMi || !string.IsNullOrWhiteSpace(filtre.Ara))
+    {
+        <a asp-action="Index" asp-route-tur="@filtre.Tur" class="ms-2">Filtreleri temizle</a>
+    }
+</p>
+
+@if (Model.Satirlar.Count == 0)
 {
-    <p class="text-muted">Bu kategoride henüz içerik yok.</p>
+    <p>Aramana uyan içerik bulunamadı.</p>
 }
 else
 {
-    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3">
-        @foreach (var icerik in Model)
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+        @foreach (var satir in Model.Satirlar)
         {
+            var icerik = satir.Icerik;
             <div class="col">
                 <a asp-action="Detay" asp-route-id="@icerik.Id" class="card h-100 text-decoration-none icerik-kart">
                     <partial name="_Kapak" model="icerik" />
                     <div class="card-body p-2">
                         <h2 class="h6 card-title mb-1 text-body">@icerik.Baslik</h2>
-                        <small class="text-muted">@icerik.MedyaTuru.Ad() · @(icerik.CikisYili?.ToString() ?? "—")</small>
+                        <small class="text-muted">@icerik.MedyaTuru.Ad() · @(icerik.CikisYili?.ToString() ?? "Yıl yok")@(satir.OrtalamaPuan.HasValue ? " · " + satir.OrtalamaPuan.Value.ToString("0.0", tr) + " puan" : "")</small>
                     </div>
                 </a>
             </div>
         }
     </div>
+}
+
+@if (Model.ToplamSayfa > 1)
+{
+    <nav aria-label="Sayfalar" class="mt-4">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item @(filtre.Sayfa == 1 ? "disabled" : "")">
+                <a class="page-link" href="@SayfaAdresi(filtre.Sayfa - 1)">Önceki</a>
+            </li>
+            @for (var s = Math.Max(1, filtre.Sayfa - 2); s <= Math.Min(Model.ToplamSayfa, filtre.Sayfa + 2); s++)
+            {
+                <li class="page-item @(s == filtre.Sayfa ? "active" : "")">
+                    <a class="page-link" href="@SayfaAdresi(s)">@s</a>
+                </li>
+            }
+            <li class="page-item @(filtre.Sayfa == Model.ToplamSayfa ? "disabled" : "")">
+                <a class="page-link" href="@SayfaAdresi(filtre.Sayfa + 1)">Sonraki</a>
+            </li>
+        </ul>
+    </nav>
 }
