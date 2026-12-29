@@ -16,6 +16,7 @@ public class RafDbContext : IdentityDbContext<Kullanici>
     public DbSet<Inceleme> Incelemeler => Set<Inceleme>();
     public DbSet<Liste> Listeler => Set<Liste>();
     public DbSet<ListeOgesi> ListeOgeleri => Set<ListeOgesi>();
+    public DbSet<Rapor> Raporlar => Set<Rapor>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,6 +88,24 @@ public class RafDbContext : IdentityDbContext<Kullanici>
             e.HasOne(o => o.Icerik)
                 .WithMany()
                 .HasForeignKey(o => o.IcerikId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Rapor>(e =>
+        {
+            e.Property(r => r.Sebep).HasMaxLength(300);
+            e.Property(r => r.Durum).HasConversion<string>().HasMaxLength(10);
+
+            e.HasIndex(r => new { r.IncelemeId, r.RaporlayanId }).IsUnique();
+
+            e.HasOne(r => r.Inceleme)
+                .WithMany()
+                .HasForeignKey(r => r.IncelemeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(r => r.Raporlayan)
+                .WithMany()
+                .HasForeignKey(r => r.RaporlayanId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

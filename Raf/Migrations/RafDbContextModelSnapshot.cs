@@ -541,6 +541,44 @@ namespace Raf.Migrations
                     b.ToTable("ListeOgeleri");
                 });
 
+            modelBuilder.Entity("Raf.Models.Rapor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("IncelemeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RaporlayanId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Sebep")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaporlayanId");
+
+                    b.HasIndex("IncelemeId", "RaporlayanId")
+                        .IsUnique();
+
+                    b.ToTable("Raporlar");
+                });
+
             modelBuilder.Entity("Raf.Models.Tur", b =>
                 {
                     b.Property<int>("Id")
@@ -741,6 +779,25 @@ namespace Raf.Migrations
                     b.Navigation("Icerik");
 
                     b.Navigation("Liste");
+                });
+
+            modelBuilder.Entity("Raf.Models.Rapor", b =>
+                {
+                    b.HasOne("Raf.Models.Inceleme", "Inceleme")
+                        .WithMany()
+                        .HasForeignKey("IncelemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Raf.Models.Kullanici", "Raporlayan")
+                        .WithMany()
+                        .HasForeignKey("RaporlayanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Inceleme");
+
+                    b.Navigation("Raporlayan");
                 });
 
             modelBuilder.Entity("Raf.Models.Icerik", b =>
