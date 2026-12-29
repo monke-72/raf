@@ -4,6 +4,10 @@ Raf, kullanıcıların izledikleri filmleri, oynadıkları oyunları ve dinledik
 kaydedip puanladığı, incelediği ve listelere eklediği bir medya kütüphanesi portalıdır.
 Kullanıcılar birbirini takip eder ve takip ettiklerinin incelemelerini akışta görür.
 
+## Videolar
+
+Haftalık proje videoları: [Google Drive klasörü](https://drive.google.com/drive/folders/1wpJX93MMP8BIcksNs8OhbibKnnaMwYOh)
+
 ## Teknolojiler
 
 - ASP.NET Core MVC (.NET 10)
