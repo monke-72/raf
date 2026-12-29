@@ -71,6 +71,16 @@ public class IceriklerController : Controller
             model.Form.Metin = kendiIncelemesi.Metin;
         }
 
+        if (kullaniciId != null)
+        {
+            model.Listelerim = await _context.Listeler
+                .AsNoTracking()
+                .Include(l => l.Ogeler)
+                .Where(l => l.KullaniciId == kullaniciId)
+                .OrderBy(l => l.Ad)
+                .ToListAsync();
+        }
+
         return View(model);
     }
 }

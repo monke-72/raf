@@ -86,6 +86,30 @@
                     </form>
                 </div>
             </div>
+
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Listeye ekle</h2>
+                    @if (Model.Listelerim.Count == 0)
+                    {
+                        <p class="mb-0">Henüz listen yok. <a asp-controller="Listeler" asp-action="Olustur">Liste oluştur</a></p>
+                    }
+                    else
+                    {
+                        <form asp-controller="Listeler" asp-action="IcerikEkle" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="icerikId" value="@icerik.Id" />
+                            <select name="listeId" class="form-select" aria-label="Liste seç">
+                                @foreach (var liste in Model.Listelerim)
+                                {
+                                    var ekliMi = liste.Ogeler.Any(o => o.IcerikId == icerik.Id);
+                                    <option value="@liste.Id" disabled="@ekliMi">@liste.Ad@(ekliMi ? " (ekli)" : "")</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary">Ekle</button>
+                        </form>
+                    }
+                </div>
+            </div>
         }
         else
         {

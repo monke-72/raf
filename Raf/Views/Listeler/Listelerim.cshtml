@@ -1,0 +1,18 @@
+@model List<Raf.Models.Liste>
+@{
+    ViewData["Title"] = "Listelerim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Listelerim</h1>
+    <a asp-action="Olustur" class="btn btn-primary">Yeni liste</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz listen yok.</p>
+}
+else
+{
+    <partial name="_ListeKartlari" model="Model" />
+}

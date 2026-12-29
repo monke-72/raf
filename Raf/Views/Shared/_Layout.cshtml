@@ -32,6 +32,9 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Icerikler" asp-action="Index" asp-route-tur="Album">Albümler</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Listeler" asp-action="Index">Listeler</a>
+                        </li>
                     </ul>
                     <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
                         @if (User.IsInRole(Roller.Yonetici))
@@ -40,6 +43,7 @@
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="Listeler" asp-action="Listelerim">Listelerim</a>
                             <span class="navbar-text small">@User.Identity.Name</span>
                             <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-outline-light">Çıkış</button>

@@ -23,4 +23,5 @@ public class IcerikDetayModel
     public double? OrtalamaPuan { get; set; }
     public IncelemeFormModel Form { get; set; } = new();
     public bool KendiIncelemesiVar { get; set; }
+    public List<Liste> Listelerim { get; set; } = new();
 }

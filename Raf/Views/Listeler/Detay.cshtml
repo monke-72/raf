@@ -1,0 +1,78 @@
+@model Raf.Models.ListeDetayModel
+@{
+    var liste = Model.Liste;
+    ViewData["Title"] = liste.Ad;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+    <h1 class="h3 mb-0">@liste.Ad</h1>
+    @if (Model.SahibiMi)
+    {
+        <div class="d-flex gap-2">
+            <a asp-action="Duzenle" asp-route-id="@liste.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+            <form asp-action="Sil" asp-route-id="@liste.Id" method="post"
+                  onsubmit="return confirm('Bu listeyi silmek istediğine emin misin?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Listeyi sil</button>
+            </form>
+        </div>
+    }
+</div>
+
+<p class="text-muted">
+    @liste.Kullanici.UserName · @Model.Ogeler.Count içerik · @(liste.HerkeseAcik ? "Herkese açık" : "Gizli")
+</p>
+
+@if (!string.IsNullOrEmpty(liste.Aciklama))
+{
+    <p style="white-space: pre-line">@liste.Aciklama</p>
+}
+
+@if (Model.Ogeler.Count == 0)
+{
+    <p class="text-muted">
+        Bu liste boş.@(Model.SahibiMi ? " Bir içeriğin sayfasındaki \"Listeye ekle\" bölümünden ekleyebilirsin." : "")
+    </p>
+}
+else
+{
+    <ol class="list-group">
+        @for (var i = 0; i < Model.Ogeler.Count; i++)
+        {
+            var oge = Model.Ogeler[i];
+            <li class="list-group-item d-flex gap-3">
+                <span class="fw-bold text-muted">@(i + 1)</span>
+                <div class="liste-kapak">
+                    <partial name="_Kapak" model="oge.Icerik" />
+                </div>
+                <div class="flex-grow-1">
+                    <a asp-controller="Icerikler" asp-action="Detay" asp-route-id="@oge.IcerikId" class="fw-semibold">@oge.Icerik.Baslik</a>
+                    <div class="small text-muted">@oge.Icerik.MedyaTuru.Ad() · @(oge.Icerik.CikisYili?.ToString() ?? "Yıl bilinmiyor")</div>
+
+                    @if (Model.SahibiMi)
+                    {
+                        <form asp-action="NotKaydet" method="post" class="d-flex gap-2 mt-2">
+                            <input type="hidden" name="listeId" value="@liste.Id" />
+                            <input type="hidden" name="icerikId" value="@oge.IcerikId" />
+                            <input name="not" value="@oge.Not" maxlength="300" class="form-control form-control-sm"
+                                   placeholder="Not ekle" aria-label="Not" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Kaydet</button>
+                        </form>
+                        <form method="post" class="d-flex gap-2 mt-2">
+                            <input type="hidden" name="listeId" value="@liste.Id" />
+                            <input type="hidden" name="icerikId" value="@oge.IcerikId" />
+                            <button type="submit" asp-action="Tasi" asp-route-yukari="true" disabled="@(i == 0)"
+                                    class="btn btn-sm btn-outline-secondary">Yukarı</button>
+                            <button type="submit" asp-action="Tasi" asp-route-yukari="false" disabled="@(i == Model.Ogeler.Count - 1)"
+                                    class="btn btn-sm btn-outline-secondary">Aşağı</button>
+                            <button type="submit" asp-action="IcerikCikar" class="btn btn-sm btn-outline-danger">Çıkar</button>
+                        </form>
+                    }
+                    else if (!string.IsNullOrEmpty(oge.Not))
+                    {
+                        <p class="mb-0 mt-1">@oge.Not</p>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+}

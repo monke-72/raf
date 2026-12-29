@@ -1,0 +1,17 @@
+@model Raf.Models.ListeFormModel
+@{
+    ViewData["Title"] = "Listeyi Düzenle";
+}
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="h3 mb-4">Listeyi Düzenle</h1>
+        <form asp-action="Duzenle" method="post">
+            <partial name="_ListeFormu" model="Model" />
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
