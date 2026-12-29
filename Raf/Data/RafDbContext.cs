@@ -14,6 +14,8 @@ public class RafDbContext : IdentityDbContext<Kullanici>
     public DbSet<Tur> Turler => Set<Tur>();
     public DbSet<IcerikTuru> IcerikTurleri => Set<IcerikTuru>();
     public DbSet<Inceleme> Incelemeler => Set<Inceleme>();
+    public DbSet<Liste> Listeler => Set<Liste>();
+    public DbSet<ListeOgesi> ListeOgeleri => Set<ListeOgesi>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -58,6 +60,33 @@ public class RafDbContext : IdentityDbContext<Kullanici>
             e.HasOne(i => i.Icerik)
                 .WithMany(ic => ic.Incelemeler)
                 .HasForeignKey(i => i.IcerikId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Liste>(e =>
+        {
+            e.Property(l => l.Ad).HasMaxLength(100);
+            e.Property(l => l.Aciklama).HasMaxLength(500);
+
+            e.HasOne(l => l.Kullanici)
+                .WithMany(k => k.Listeler)
+                .HasForeignKey(l => l.KullaniciId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ListeOgesi>(e =>
+        {
+            e.HasKey(o => new { o.ListeId, o.IcerikId });
+            e.Property(o => o.Not).HasMaxLength(300);
+
+            e.HasOne(o => o.Liste)
+                .WithMany(l => l.Ogeler)
+                .HasForeignKey(o => o.ListeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(o => o.Icerik)
+                .WithMany()
+                .HasForeignKey(o => o.IcerikId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

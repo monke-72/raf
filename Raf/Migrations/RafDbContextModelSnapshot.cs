@@ -485,6 +485,62 @@ namespace Raf.Migrations
                     b.ToTable("Kullanicilar", (string)null);
                 });
 
+            modelBuilder.Entity("Raf.Models.Liste", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("HerkeseAcik")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("KullaniciId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId");
+
+                    b.ToTable("Listeler");
+                });
+
+            modelBuilder.Entity("Raf.Models.ListeOgesi", b =>
+                {
+                    b.Property<int>("ListeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IcerikId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Not")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ListeId", "IcerikId");
+
+                    b.HasIndex("IcerikId");
+
+                    b.ToTable("ListeOgeleri");
+                });
+
             modelBuilder.Entity("Raf.Models.Tur", b =>
                 {
                     b.Property<int>("Id")
@@ -657,6 +713,36 @@ namespace Raf.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("Raf.Models.Liste", b =>
+                {
+                    b.HasOne("Raf.Models.Kullanici", "Kullanici")
+                        .WithMany("Listeler")
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
+                });
+
+            modelBuilder.Entity("Raf.Models.ListeOgesi", b =>
+                {
+                    b.HasOne("Raf.Models.Icerik", "Icerik")
+                        .WithMany()
+                        .HasForeignKey("IcerikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Raf.Models.Liste", "Liste")
+                        .WithMany("Ogeler")
+                        .HasForeignKey("ListeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Icerik");
+
+                    b.Navigation("Liste");
+                });
+
             modelBuilder.Entity("Raf.Models.Icerik", b =>
                 {
                     b.Navigation("IcerikTurleri");
@@ -667,6 +753,13 @@ namespace Raf.Migrations
             modelBuilder.Entity("Raf.Models.Kullanici", b =>
                 {
                     b.Navigation("Incelemeler");
+
+                    b.Navigation("Listeler");
+                });
+
+            modelBuilder.Entity("Raf.Models.Liste", b =>
+                {
+                    b.Navigation("Ogeler");
                 });
 
             modelBuilder.Entity("Raf.Models.Tur", b =>
