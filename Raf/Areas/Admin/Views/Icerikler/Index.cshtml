@@ -1,0 +1,40 @@
+@model List<Raf.Models.Icerik>
+@{
+    ViewData["Title"] = "İçerik yönetimi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">İçerikler</h1>
+    <div class="d-flex gap-2">
+        <a asp-area="" asp-controller="IcerikEkle" asp-action="Index" class="btn btn-outline-primary">API'den ekle</a>
+        <a asp-action="Ekle" class="btn btn-primary">Elle ekle</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Başlık</th><th>Medya</th><th>Yıl</th><th>Kaynak</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var icerik in Model)
+            {
+                <tr>
+                    <td><a asp-area="" asp-controller="Icerikler" asp-action="Detay" asp-route-id="@icerik.Id">@icerik.Baslik</a></td>
+                    <td>@icerik.MedyaTuru.Ad()</td>
+                    <td>@icerik.CikisYili</td>
+                    <td>@(icerik.HariciKaynak?.ToString().ToUpperInvariant() ?? "Elle")</td>
+                    <td>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Duzenle" asp-route-id="@icerik.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Sil" asp-route-id="@icerik.Id" method="post"
+                                  onsubmit="return confirm('İçerik, incelemeleriyle birlikte silinecek. Emin misin?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

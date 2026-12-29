@@ -1,0 +1,31 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var sayfa = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link @(sayfa == "Panel" ? "active" : "")" asp-controller="Panel" asp-action="Index">Özet</a>
+    </li>
+    @if (User.IsInRole(Roller.Yonetici))
+    {
+        <li class="nav-item">
+            <a class="nav-link @(sayfa == "Icerikler" ? "active" : "")" asp-controller="Icerikler" asp-action="Index">İçerikler</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(sayfa == "Turler" ? "active" : "")" asp-controller="Turler" asp-action="Index">Türler</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(sayfa == "Kullanicilar" ? "active" : "")" asp-controller="Kullanicilar" asp-action="Index">Kullanıcılar</a>
+        </li>
+    }
+    <li class="nav-item">
+        <a class="nav-link @(sayfa == "Raporlar" ? "active" : "")" asp-controller="Raporlar" asp-action="Index">Raporlar</a>
+    </li>
+</ul>
+
+@RenderBody()
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

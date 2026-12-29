@@ -1,0 +1,17 @@
+@model Raf.Models.TurFormModel
+@{
+    ViewData["Title"] = "Tür ekle";
+}
+
+<div class="row">
+    <div class="col-12 col-lg-8">
+        <h1 class="h3 mb-4">Tür ekle</h1>
+        <form asp-action="Ekle" method="post">
+            <partial name="_TurFormu" model="Model" />
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,10 @@
+@model Raf.Models.TurFormModel
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger small"></span>
+</div>
+
+<button type="submit" class="btn btn-primary">Kaydet</button>
+<a asp-action="Index" class="btn btn-link">Vazgeç</a>

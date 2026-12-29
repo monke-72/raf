@@ -1,0 +1,55 @@
+@model Raf.Models.IcerikFormModel
+@{
+    var turler = (List<Tur>)ViewData["Turler"]!;
+}
+
+<div class="mb-3">
+    <label asp-for="Baslik" class="form-label"></label>
+    <input asp-for="Baslik" class="form-control" />
+    <span asp-validation-for="Baslik" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="MedyaTuru" class="form-label"></label>
+        <select asp-for="MedyaTuru" class="form-select">
+            @foreach (var tur in Enum.GetValues<MedyaTuru>())
+            {
+                <option value="@tur">@tur.Ad()</option>
+            }
+        </select>
+        <span asp-validation-for="MedyaTuru" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="CikisYili" class="form-label"></label>
+        <input asp-for="CikisYili" class="form-control" />
+        <span asp-validation-for="CikisYili" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="GorselUrl" class="form-label"></label>
+    <input asp-for="GorselUrl" class="form-control" />
+    <span asp-validation-for="GorselUrl" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" rows="5" class="form-control"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger small"></span>
+</div>
+
+<fieldset class="mb-3">
+    <legend class="fs-6">Türler</legend>
+    @foreach (var tur in turler)
+    {
+        <div class="form-check form-check-inline">
+            <input type="checkbox" class="form-check-input" name="TurIdler" value="@tur.Id" id="tur-@tur.Id"
+                   checked="@Model.TurIdler.Contains(tur.Id)" />
+            <label class="form-check-label" for="tur-@tur.Id">@tur.Ad</label>
+        </div>
+    }
+</fieldset>
+
+<button type="submit" class="btn btn-primary">Kaydet</button>
+<a asp-action="Index" class="btn btn-link">Vazgeç</a>

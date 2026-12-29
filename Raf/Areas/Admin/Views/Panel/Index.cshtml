@@ -1,0 +1,17 @@
+@model Raf.Models.PanelModel
+@{
+    ViewData["Title"] = "Yönetim";
+}
+
+<h1 class="h3 mb-3">Yönetim paneli</h1>
+
+<dl class="row fs-5">
+    <dt class="col-8 col-sm-4 fw-normal">İçerik</dt>
+    <dd class="col-4 col-sm-8 fw-bold">@Model.IcerikSayisi</dd>
+    <dt class="col-8 col-sm-4 fw-normal">Tür</dt>
+    <dd class="col-4 col-sm-8 fw-bold">@Model.TurSayisi</dd>
+    <dt class="col-8 col-sm-4 fw-normal">Kullanıcı</dt>
+    <dd class="col-4 col-sm-8 fw-bold">@Model.KullaniciSayisi</dd>
+    <dt class="col-8 col-sm-4 fw-normal">Bekleyen rapor</dt>
+    <dd class="col-4 col-sm-8 fw-bold">@Model.BekleyenRaporSayisi</dd>
+</dl>

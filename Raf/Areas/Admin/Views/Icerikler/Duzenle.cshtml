@@ -1,0 +1,17 @@
+@model Raf.Models.IcerikFormModel
+@{
+    ViewData["Title"] = "İçeriği düzenle";
+}
+
+<div class="row">
+    <div class="col-12 col-lg-8">
+        <h1 class="h3 mb-4">İçeriği düzenle</h1>
+        <form asp-action="Duzenle" method="post">
+            <partial name="_IcerikFormu" model="Model" />
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

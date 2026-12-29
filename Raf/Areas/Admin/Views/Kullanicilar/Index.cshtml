@@ -1,0 +1,44 @@
+@model List<Raf.Models.KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcı yönetimi";
+    var roller = (string[])ViewData["Roller"]!;
+    var kendiId = ViewData["KendiId"] as string;
+}
+
+<h1 class="h3 mb-3">Kullanıcılar</h1>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Kullanıcı</th><th>E-posta</th><th>Kayıt</th><th>Rol</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var kullanici in Model)
+            {
+                <tr>
+                    <td>@kullanici.KullaniciAdi</td>
+                    <td>@kullanici.Email</td>
+                    <td>@kullanici.KayitTarihi.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (kullanici.Id == kendiId)
+                        {
+                            <span>@kullanici.Rol (sen)</span>
+                        }
+                        else
+                        {
+                            <form asp-action="RolDegistir" asp-route-id="@kullanici.Id" method="post" class="d-flex gap-2">
+                                <select name="rol" class="form-select form-select-sm w-auto" aria-label="Rol">
+                                    @foreach (var rol in roller)
+                                    {
+                                        <option value="@rol" selected="@(rol == kullanici.Rol)">@rol</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Kaydet</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

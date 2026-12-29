@@ -37,6 +37,10 @@
                         </li>
                     </ul>
                     <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
+                        @if (User.IsInRole(Roller.Yonetici) || User.IsInRole(Roller.Moderator))
+                        {
+                            <a class="btn btn-outline-light btn-sm" asp-area="Admin" asp-controller="Panel" asp-action="Index">Yönetim</a>
+                        }
                         @if (User.IsInRole(Roller.Yonetici))
                         {
                             <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="IcerikEkle" asp-action="Index">İçerik Ekle</a>

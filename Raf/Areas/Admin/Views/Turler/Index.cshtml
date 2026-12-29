@@ -1,0 +1,35 @@
+@model List<Raf.Models.Tur>
+@{
+    ViewData["Title"] = "Tür yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Türler</h1>
+    <a asp-action="Ekle" class="btn btn-primary">Yeni tür</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Ad</th><th>İçerik sayısı</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var tur in Model)
+            {
+                <tr>
+                    <td>@tur.Ad</td>
+                    <td>@tur.IcerikTurleri.Count</td>
+                    <td>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Duzenle" asp-route-id="@tur.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Sil" asp-route-id="@tur.Id" method="post"
+                                  onsubmit="return confirm('Tür, içeriklerden de kaldırılacak. Emin misin?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
